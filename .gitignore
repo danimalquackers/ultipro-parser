@@ -1,0 +1,9 @@
+# Avoid overriding someone else's environment
+.envrc
+.direnv/
+
+# Input file
+Paystubs.mhtml
+
+# Output file
+paystubs.csv
