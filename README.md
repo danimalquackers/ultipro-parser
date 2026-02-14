@@ -26,10 +26,13 @@ nix-shell -p python3 python3Packages.beautifulsoup4 --run "python3 parse.py"
 ```
 
 Or if you are just entering the shell:
+
 ```bash
 nix-shell
 python3 parse.py
 ```
+
+If you are using direnv, run `direnv allow` to use the [`.envrc`](./.envrc) included in this repository.
 
 ### Using Standard Python
 
@@ -64,4 +67,14 @@ Date,Category,Type,Amount
 01/16/2026,Tax,Federal Income Tax,300.00
 01/16/2026,Deduction,401k,100.00
 ...
+```
+
+### Cleanup
+
+This data may need some cleanup. For myself, I use awk to extract each category for cleanup, then remove erroneous entries such as offsets for RSUs and insurance premiums that aren't represented in any budgeting accounts. I also import taxes as both a positive and negative amount so they are represented in and cancel out within my cash flow. A good starting point is the commands below:
+
+```
+awk -F "," 'BEGIN {OFS = FS} FNR > 1 { if ($2 == "Deduction") { if ($3 !~ /^(Class C Offset|Ben in Kind Grs|Transit PreTax|LongTerm Dis|Accident Ins.)$/) { print $1, $2, $3, $4 } } }' # add additional categories to exclude
+awk -F "," 'BEGIN {OFS = FS} FNR > 1 { if ($2 == "Tax") { print $1, $2, $3, $4 } }' paystubs.csv # tax witholding
+awk -F "," 'BEGIN {OFS = FS} FNR > 1 { if ($2 == "Tax") { print $1, $2, $3, "-"$4 } }' paystubs.csv # tax spend
 ```
